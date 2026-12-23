@@ -116,12 +116,8 @@ $("pwarn").style.display=bad.length?"block":"none";
 const total=PRODUCTS.reduce((s,p,i)=>s+p.price*qty[i],0);
 const lines=PRODUCTS.map((p,i)=>qty[i]?`${qty[i]} x ${p.name} ($${p.price*qty[i]})`:null).filter(Boolean);
 $("summary").innerHTML=lines.length?lines.join("<br>")+`<br><strong>Total: $${total}</strong>`:"Toca + para armar tu pedido";
-let msg="Hola! Quiero ordenar:
-"+(lines.length?lines.join("
-")+`
-Total: $${total}`:"una burger");
-if(lines.length&&!qty[4])msg+="
-¿Me agregas unas Papas ($55)?";
+let msg="Hola! Quiero ordenar:\n"+(lines.length?lines.join("\n")+`\nTotal: $${total}`:"una burger");
+if(lines.length&&!qty[4])msg+="\n¿Me agregas unas Papas ($55)?";
 $("waBtn").href="https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent(msg);
 }
 $("prev").onclick=()=>{idx=(idx+PRODUCTS.length-1)%PRODUCTS.length;render();};
