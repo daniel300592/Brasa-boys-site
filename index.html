@@ -29,6 +29,25 @@ h1 .boys{color:#E85D1F}
 .btn-wa{background:#1FA855;color:#fff}
 .btn-game{background:#E85D1F;color:#12100E}
 .note{margin-top:20px;color:#CFC3AA;font-size:15px;font-weight:600}
+.allergies{text-align:center;margin-bottom:16px}.allergies p{font-weight:800;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font-family:"Archivo",sans-serif;font-weight:800;font-size:14px;padding:9px 14px;border-radius:999px;border:2.5px solid #000;background:#fff;box-shadow:2.5px 2.5px 0 #000;cursor:pointer}
+.chip.on{background:#C0392B;color:#fff}
+.carousel{display:flex;align-items:center;gap:8px}
+.arrow{flex:0 0 44px;height:64px;font-size:34px;font-family:"Anton",sans-serif;background:#E85D1F;border:3px solid #000;border-radius:14px;box-shadow:3px 3px 0 #000;cursor:pointer}
+.slide{flex:1;text-align:center;min-width:0}
+.slide img{width:100%;max-width:340px;border:3px solid #000;border-radius:18px;box-shadow:5px 5px 0 #000}
+.pname{font-family:"Anton",sans-serif;font-size:28px;text-transform:uppercase;margin-top:16px}
+.pdesc{color:#5b5245;margin-top:4px}
+.warn{margin-top:10px;background:#C0392B;color:#fff;font-weight:800;padding:10px;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000}
+.prow{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.pprice{font-family:"Anton",sans-serif;font-size:34px}
+.qty{display:flex;align-items:center;gap:12px;font-family:"Anton",sans-serif;font-size:24px}
+.qty button{width:46px;height:46px;font-size:26px;font-family:"Anton",sans-serif;background:#1FA855;color:#fff;border:3px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;cursor:pointer}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.dot{width:13px;height:13px;border-radius:50%;border:2px solid #000;background:#fff;cursor:pointer;padding:0}
+.dot.on{background:#E85D1F}
+.summary{margin-top:18px;text-align:center;font-size:16px;line-height:1.5;color:#3d362c}
 footer{margin-top:52px;color:#8E8271;font-size:14px}
 </style>
 </head>
@@ -45,21 +64,76 @@ footer{margin-top:52px;color:#8E8271;font-size:14px}
 <p class="tagline">Hamburguesas al carbón, hechas en familia.</p>
 <p class="pin">Paraje Anáhuac, Escobedo · Pickup · Domicilio local</p>
 
-<section class="menu">
-<h2>MENÚ</h2>
-<div class="item"><span class="name">La Brasa<span class="desc">Pan brioche, carne al carbón y queso americano</span></span><span class="price">$115</span></div>
-<div class="item"><span class="name">La Brasa con Tocino<span class="desc">Todo lo de La Brasa + 2 rebanadas de tocino</span></span><span class="price">$135</span></div>
-<div class="item"><span class="name">La Doble Brasa<span class="desc">Doble carne y doble queso</span></span><span class="price">$169</span></div>
-<div class="item"><span class="name">Doble Brasa con Tocino<span class="desc">Doble carne, doble queso y doble tocino</span></span><span class="price">$199</span></div>
-<div class="item"><span class="name">Papas<span class="desc">Porción generosa con sobre de catsup</span></span><span class="price">$55</span></div>
-<p class="includes">Todas las hamburguesas incluyen lechuga, tomate, cebolla morada y jalapeño entero.</p>
+<section class="menu" id="menu">
+<h2>MENÚ INTERACTIVO</h2>
+<div class="allergies">
+<p>¿Algo que evites?</p>
+<div class="chips" id="chips"></div>
+</div>
+<div class="carousel">
+<button class="arrow" id="prev" aria-label="Anterior">‹</button>
+<div class="slide" id="slide">
+<img id="pimg" alt="">
+<div class="pname" id="pname"></div>
+<div class="pdesc" id="pdesc"></div>
+<div class="warn" id="pwarn"></div>
+<div class="prow"><span class="pprice" id="pprice"></span>
+<span class="qty"><button id="minus">−</button><span id="qnum">0</span><button id="plus">+</button></span></div>
+</div>
+<button class="arrow" id="next" aria-label="Siguiente">›</button>
+</div>
+<div class="dots" id="dots"></div>
+<div class="summary" id="summary"></div>
 </section>
-
 <div class="buttons">
-<a class="btn btn-wa" href="https://api.whatsapp.com/send?phone=525666610059&text=Hola!%20Quiero%20ordenar%20una%20burger">Pide por WhatsApp</a>
+<a class="btn btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
 <a class="btn btn-game" href="/brasa-tower/">Juega Brasa Tower</a>
 </div>
-<p class="note">Pedidos de fin de semana por WhatsApp. Abrimos pedidos el miércoles para el sábado.</p>
+<p class="note">Pedidos de fin de semana por WhatsApp. Primera venta: sábado 26 de diciembre.</p>
+<script>
+const PRODUCTS=[
+{name:"La Brasa",price:115,desc:"Carne al carbón · queso americano",img:"img/promo-la-brasa.jpg",color:"#E85D1F",tags:["queso","huevo","gluten","jalapeno"]},
+{name:"La Brasa con Tocino",price:135,desc:"Carne al carbón · queso americano · 2 rebanadas de tocino",img:"img/promo-la-brasa-tocino.jpg",color:"#C0392B",tags:["tocino","queso","huevo","gluten","jalapeno"]},
+{name:"La Doble Brasa",price:169,desc:"Doble carne · doble queso",img:"img/promo-doble-brasa-tocino.jpg",color:"#8E44AD",tags:["queso","huevo","gluten","jalapeno"]},
+{name:"Doble Brasa con Tocino",price:199,desc:"Doble carne · doble queso · doble tocino",img:"img/promo-doble-brasa-tocino.jpg",color:"#B03A2E",tags:["tocino","queso","huevo","gluten","jalapeno"]},
+{name:"Papas",price:55,desc:"Porción generosa con sobre de catsup",img:"img/promo-la-brasa.jpg",color:"#D4AC0D",tags:[]}
+];
+const ALLERGIES=[["tocino","Tocino"],["queso","Queso / lácteo"],["huevo","Huevo"],["gluten","Gluten / pan"],["jalapeno","Jalapeño picante"]];
+let idx=0;const qty=PRODUCTS.map(()=>0);const avoid=new Set();
+const $=id=>document.getElementById(id);
+ALLERGIES.forEach(([k,label])=>{const b=document.createElement("button");b.className="chip";b.textContent=label;
+b.onclick=()=>{avoid.has(k)?avoid.delete(k):avoid.add(k);b.classList.toggle("on");render();};$("chips").appendChild(b);});
+PRODUCTS.forEach((_,i)=>{const d=document.createElement("button");d.className="dot";d.onclick=()=>{idx=i;render();};$("dots").appendChild(d);});
+function render(){const p=PRODUCTS[idx];
+document.body.style.background=`linear-gradient(180deg, ${p.color}33, #12100E 420px)`;
+$("menu").style.boxShadow=`7px 7px 0 ${p.color}`;
+$("pimg").src=p.img;$("pname").textContent=p.name;$("pdesc").textContent=p.desc;
+$("pprice").textContent="$"+p.price;$("pprice").style.color=p.color;$("qnum").textContent=qty[idx];
+const bad=p.tags.filter(t=>avoid.has(t));
+$("pwarn").textContent=bad.length?"Ojo: contiene "+bad.map(t=>ALLERGIES.find(a=>a[0]===t)[1].toLowerCase()).join(", "):"";
+$("pwarn").style.display=bad.length?"block":"none";
+[...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===idx));
+const total=PRODUCTS.reduce((s,p,i)=>s+p.price*qty[i],0);
+const lines=PRODUCTS.map((p,i)=>qty[i]?`${qty[i]} x ${p.name} ($${p.price*qty[i]})`:null).filter(Boolean);
+$("summary").innerHTML=lines.length?lines.join("<br>")+`<br><strong>Total: $${total}</strong>`:"Toca + para armar tu pedido";
+let msg="Hola! Quiero ordenar:
+"+(lines.length?lines.join("
+")+`
+Total: $${total}`:"una burger");
+if(lines.length&&!qty[4])msg+="
+¿Me agregas unas Papas ($55)?";
+$("waBtn").href="https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent(msg);
+}
+$("prev").onclick=()=>{idx=(idx+PRODUCTS.length-1)%PRODUCTS.length;render();};
+$("next").onclick=()=>{idx=(idx+1)%PRODUCTS.length;render();};
+$("plus").onclick=()=>{qty[idx]++;render();};
+$("minus").onclick=()=>{if(qty[idx]>0)qty[idx]--;render();};
+let tx=null;const sl=$("slide");
+sl.addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
+sl.addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;
+if(dx<-40)$("next").click();if(dx>40)$("prev").click();tx=null;},{passive:true});
+render();
+</script>
 
 <footer>Brasa Boys · Paraje Anáhuac, Escobedo, N.L.</footer>
 </body>
