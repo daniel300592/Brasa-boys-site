@@ -48,7 +48,7 @@ h1 .boys{color:#E85D1F}
 .dot{width:13px;height:13px;border-radius:50%;border:2px solid #000;background:#fff;cursor:pointer;padding:0}
 .dot.on{background:#E85D1F}
 .summary{margin-top:18px;text-align:center;font-size:16px;line-height:1.5;color:#3d362c}
-.addbtn{font-family:"Anton",sans-serif;font-size:19px;text-transform:uppercase;background:#1FA855;color:#fff;border:3px solid #000;border-radius:14px;box-shadow:4px 4px 0 #000;padding:14px 20px;cursor:pointer}.checkout{width:100%;margin-top:16px;cursor:pointer}.cartitem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;padding:10px 14px;margin-top:10px;text-align:left}.cartitem button{background:#C0392B;color:#fff;border:2px solid #000;border-radius:8px;width:32px;height:32px;font-weight:900;cursor:pointer}footer{margin-top:52px;color:#8E8271;font-size:14px}
+.addbtn{font-family:"Anton",sans-serif;font-size:16px;white-space:nowrap;text-transform:uppercase;background:#1FA855;color:#fff;border:3px solid #000;border-radius:14px;box-shadow:4px 4px 0 #000;padding:11px 16px;cursor:pointer}.checkout{width:100%;margin-top:16px;cursor:pointer}.cartitem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;padding:10px 14px;margin-top:10px;text-align:left}.cartitem button{background:#C0392B;color:#fff;border:2px solid #000;border-radius:8px;width:32px;height:32px;font-weight:900;cursor:pointer}footer{margin-top:52px;color:#8E8271;font-size:14px}
 </style>
 </head>
 <body>
@@ -87,7 +87,7 @@ h1 .boys{color:#E85D1F}
 <button class="btn btn-wa checkout" id="checkoutBtn" style="display:none">Enviar pedido por WhatsApp</button>
 </section>
 <div class="buttons">
-<a class="btn btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+<a class="btn btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">Comunícate con nosotros</a>
 <a class="btn btn-game" href="/brasa-tower/">Juega Brasa Tower</a>
 </div>
 <p class="note">Pedidos de fin de semana por WhatsApp. Primera venta: sábado 26 de diciembre.</p>
@@ -123,9 +123,8 @@ if(cart.length){const t=document.createElement("div");t.innerHTML=`<br><strong>T
 $("checkoutBtn").style.display=cart.length?"inline-block":"none";
 const lines=cart.map(it=>`1 x ${it.name}${it.rem.length?" (sin "+it.rem.join(", ")+")":""} ($${it.price})`);
 let msg="Hola! Quiero ordenar:\n"+lines.join("\n")+`\nTotal: $${total}`;
-if(cart.length&&!cart.some(it=>it.name==="Papas"))msg+="\n¿Me agregas unas Papas ($55)?";
-$("checkoutBtn").onclick=()=>window.open("https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent(msg),"_blank");
-$("waBtn").href="https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent("Hola! Quiero pedir una burger");
+$("checkoutBtn").onclick=()=>{let finalMsg=msg;if(!cart.some(it=>it.name==="Papas")&&confirm("¿Quieres agregar unas Papas por $55?")){cart.push({name:"Papas",price:55,rem:[]});render();return;}window.open("https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent(finalMsg),"_blank");};
+$("waBtn").href="https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent("Hola! Tengo una duda");
 }
 $("prev").onclick=()=>{idx=(idx+PRODUCTS.length-1)%PRODUCTS.length;currentRemovals=new Set();render();};
 $("next").onclick=()=>{idx=(idx+1)%PRODUCTS.length;currentRemovals=new Set();render();};
