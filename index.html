@@ -121,12 +121,8 @@ const b=document.createElement("button");b.textContent="×";b.onclick=()=>{cart.
 if(cart.length){const t=document.createElement("div");t.innerHTML=`<br><strong>Total: $${total}</strong>`;$("summary").appendChild(t);}
 $("checkoutBtn").style.display=cart.length?"inline-block":"none";
 const lines=cart.map(it=>`1 x ${it.name}${it.rem.length?" (sin "+it.rem.join(", ")+")":""} ($${it.price})`);
-let msg="Hola! Quiero ordenar:
-"+lines.join("
-")+`
-Total: $${total}`;
-if(cart.length&&!cart.some(it=>it.name==="Papas"))msg+="
-¿Me agregas unas Papas ($55)?";
+let msg="Hola! Quiero ordenar:\n"+lines.join("\n")+`\nTotal: $${total}`;
+if(cart.length&&!cart.some(it=>it.name==="Papas"))msg+="\n¿Me agregas unas Papas ($55)?";
 $("checkoutBtn").onclick=()=>window.open("https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent(msg),"_blank");
 $("waBtn").href="https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent("Hola! Quiero pedir una burger");
 }
