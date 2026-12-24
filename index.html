@@ -56,7 +56,7 @@ h1 .boys{color:#E85D1F}
 .seg{display:flex;gap:10px;margin:6px 0 14px}
 .segbtn{flex:1;font-family:"Anton",sans-serif;font-size:17px;text-transform:uppercase;padding:12px;border:2.5px solid #000;border-radius:12px;background:#fff;color:#12100E;box-shadow:3px 3px 0 #000;cursor:pointer}
 .segbtn.on{background:#E85D1F;color:#12100E}
-.formerr{background:#C0392B;color:#fff;font-weight:800;padding:10px 12px;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;margin-bottom:14px}
+.formtotal{background:#fff;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;padding:12px 14px;margin-bottom:14px;font-size:16px;line-height:1.6}.formerr{background:#C0392B;color:#fff;font-weight:800;padding:10px 12px;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;margin-bottom:14px}
 .formnote{color:#5b5245;font-size:14px;line-height:1.45;text-align:center}
 footer{margin-top:52px;color:#8E8271;font-size:14px}
 </style>
@@ -105,14 +105,19 @@ footer{margin-top:52px;color:#8E8271;font-size:14px}
 <button type="button" id="segDelivery" class="segbtn">Domicilio</button>
 </div>
 <div id="deliveryFields" style="display:none">
-<label>Colonia *
+<label>Colonia * <span style="font-weight:400;color:#5b5245">(solo estas por ahora)</span>
 <select id="fZone">
 <option value="">Selecciona tu colonia</option>
-<option value="Paraje Anáhuac">Paraje Anáhuac</option>
-<option value="Otra colonia cercana">Otra colonia cercana (confirmamos cobertura y costo)</option>
+<option value="Paraje Anáhuac" data-fee="20">Paraje Anáhuac · domicilio $20</option>
+<option value="Calzadas Anáhuac – Calzada Francesa" data-fee="30">Calzadas Anáhuac – Calzada Francesa · domicilio $30</option>
+<option value="Calzadas Anáhuac – Calzada Italiana" data-fee="30">Calzadas Anáhuac – Calzada Italiana · domicilio $30</option>
+<option value="Privadas del Canadá – Sector Quebec" data-fee="30">Privadas del Canadá – Sector Quebec · domicilio $30</option>
+<option value="Privadas del Canadá – Sector Vancouver" data-fee="30">Privadas del Canadá – Sector Vancouver · domicilio $30</option>
+<option value="Privadas del Canadá – Sector Toronto" data-fee="30">Privadas del Canadá – Sector Toronto · domicilio $30</option>
+<option value="Privadas del Canadá – Sector Alberta" data-fee="30">Privadas del Canadá – Sector Alberta · domicilio $30</option>
+<option value="Privadas del Canadá – Sector Columbia" data-fee="30">Privadas del Canadá – Sector Columbia · domicilio $30</option>
+<option value="Privadas del Canadá – Sector Victoria" data-fee="30">Privadas del Canadá – Sector Victoria · domicilio $30</option>
 </select></label>
-<label id="otherZoneWrap" style="display:none">¿Cuál colonia? *
-<input id="fOtherZone" type="text" placeholder="Nombre de tu colonia"></label>
 <label>Dirección *
 <input id="fAddress" type="text" autocomplete="street-address" placeholder="Calle y número"></label>
 <label>Referencias
@@ -132,8 +137,9 @@ footer{margin-top:52px;color:#8E8271;font-size:14px}
 </select></label>
 <label>Notas
 <textarea id="fNotes" rows="2" placeholder="Algo más que debamos saber"></textarea></label>
+<div class="formtotal" id="formTotal"></div>
 <div class="formerr" id="formErr" style="display:none"></div>
-<p class="formnote">Tu pedido queda confirmado cuando te respondamos por WhatsApp. Si es a domicilio, ahí te confirmamos cobertura y costo según tu zona.</p>
+<p class="formnote">Tu pedido queda confirmado cuando te respondamos por WhatsApp. El costo de domicilio ya va incluido en el total. ¿No está tu colonia? Escríbenos por WhatsApp y vemos si llegamos.</p>
 </div>
 <button class="btn btn-wa checkout" id="checkoutBtn" style="display:none">Enviar pedido por WhatsApp</button>
 </section>
@@ -170,21 +176,26 @@ $("summary").innerHTML=cart.length?"<strong>Tu carrito</strong>":"Tu carrito est
 cart.forEach((it,i)=>{const d=document.createElement("div");d.className="cartitem";
 d.innerHTML=`<span>${it.name}${it.rem.length?" (sin "+it.rem.join(", ")+")":""}<br><strong>$${it.price}</strong></span>`;
 const b=document.createElement("button");b.textContent="×";b.onclick=()=>{cart.splice(i,1);render();};d.appendChild(b);$("summary").appendChild(d);});
-if(cart.length){const t=document.createElement("div");t.innerHTML=`<br><strong>Total: $${total}</strong>`;$("summary").appendChild(t);}
+if(cart.length){const t=document.createElement("div");t.innerHTML=`<br><strong>Total productos: $${total}</strong>`;$("summary").appendChild(t);}
 $("checkoutBtn").style.display=cart.length?"inline-block":"none";$("orderForm").style.display=cart.length?"block":"none";
 const lines=cart.map(it=>`1 x ${it.name}${it.rem.length?" (sin "+it.rem.join(", ")+")":""} ($${it.price})`);
 let msg="Hola! Quiero ordenar:\n"+lines.join("\n")+`\nTotal: $${total}`;
-$("checkoutBtn").onclick=sendOrder;
+$("checkoutBtn").onclick=sendOrder;if(typeof updateTotals==="function")updateTotals();
 $("waBtn").href="https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent("Hola! Tengo una duda");
 }
 let deliveryMode="Pickup";
 function setDelivery(mode){deliveryMode=mode;
 $("segPickup").classList.toggle("on",mode==="Pickup");
 $("segDelivery").classList.toggle("on",mode==="Domicilio");
-$("deliveryFields").style.display=mode==="Domicilio"?"block":"none";}
+$("deliveryFields").style.display=mode==="Domicilio"?"block":"none";updateTotals();}
 $("segPickup").onclick=()=>setDelivery("Pickup");
 $("segDelivery").onclick=()=>setDelivery("Domicilio");
-$("fZone").onchange=()=>{$("otherZoneWrap").style.display=$("fZone").value==="Otra colonia cercana"?"block":"none";};
+function deliveryFee(){if(deliveryMode!=="Domicilio")return 0;const o=$("fZone").selectedOptions[0];return o&&o.dataset.fee?parseInt(o.dataset.fee):0;}
+function updateTotals(){const products=cart.reduce((s,it)=>s+it.price,0);const fee=deliveryFee();
+$("formTotal").innerHTML=deliveryMode==="Domicilio"
+?`Productos: <strong>$${products}</strong><br>Domicilio: <strong>${fee?"$"+fee:"selecciona tu colonia"}</strong><br>Total a pagar: <strong>$${products+fee}</strong>`
+:`Total a pagar: <strong>$${products}</strong>`;}
+$("fZone").onchange=updateTotals;
 function formError(text,field){const e=$("formErr");e.textContent=text;e.style.display="block";
 if(field){field.scrollIntoView({behavior:"smooth",block:"center"});field.focus();}return false;}
 function sendOrder(){
@@ -195,8 +206,6 @@ let zone="",address="",refs="";
 if(deliveryMode==="Domicilio"){
 zone=$("fZone").value;
 if(!zone)return formError("Selecciona tu colonia.",$("fZone"));
-if(zone==="Otra colonia cercana"){zone=$("fOtherZone").value.trim();
-if(zone.length<3)return formError("Escribe el nombre de tu colonia.",$("fOtherZone"));}
 address=$("fAddress").value.trim();
 if(address.length<5)return formError("Pon tu dirección: calle y número.",$("fAddress"));
 refs=$("fRefs").value.trim();}
@@ -204,12 +213,15 @@ $("formErr").style.display="none";
 if(!cart.some(it=>it.name==="Papas")&&confirm("¿Quieres agregar unas Papas por $55?")){cart.push({name:"Papas",price:55,rem:[]});render();return;}
 const total=cart.reduce((s,it)=>s+it.price,0);
 const lines=cart.map(it=>`1 x ${it.name}${it.rem.length?" (sin "+it.rem.join(", ")+")":""} ($${it.price})`);
+const fee=deliveryFee();
 let msg="Hola! Quiero ordenar:\n"+lines.join("\n")+`\nTotal productos: $${total}`;
+if(deliveryMode==="Domicilio")msg+=`\nDomicilio: $${fee}`;
+msg+=`\nTotal a pagar: $${total+fee}`;
 msg+=`\n\nNombre: ${name}\nTeléfono: ${phone}`;
 if(deliveryMode==="Pickup"){msg+="\nEntrega: Pickup en Paraje Anáhuac";}
 else{msg+=`\nEntrega: Domicilio\nColonia: ${zone}\nDirección: ${address}`;
 if(refs)msg+=`\nReferencias: ${refs}`;
-msg+="\nCosto de domicilio: por confirmar según zona";}
+}
 msg+=`\nHorario deseado el sábado: ${$("fTime").value}`;
 msg+=`\nPago preferido: ${$("fPay").value}`;
 const notes=$("fNotes").value.trim();
