@@ -123,13 +123,9 @@ footer{margin-top:52px;color:#8E8271;font-size:14px}
 <label>Referencias
 <input id="fRefs" type="text" placeholder="Entre calles, color de casa, etc."></label>
 </div>
-<label>¿Cuándo lo quieres el sábado?
-<select id="fTime">
-<option value="Sin preferencia">Sin preferencia</option>
-<option value="A la hora de la comida">A la hora de la comida</option>
-<option value="En la tarde">En la tarde</option>
-<option value="En la noche">En la noche</option>
-</select></label>
+<label><span id="timeLabel">Horario de pickup el sábado</span> *
+<select id="fTime"></select></label>
+<p class="formnote" style="text-align:left;margin:-6px 0 14px">Cupo limitado por bloque de 15 minutos. Tu horario queda confirmado cuando te respondamos por WhatsApp; si tu bloque se llena, te proponemos el siguiente.</p>
 <label>¿Cómo prefieres pagar?
 <select id="fPay">
 <option value="Transferencia">Transferencia (te mandamos la solicitud)</option>
@@ -180,16 +176,31 @@ if(cart.length){const t=document.createElement("div");t.innerHTML=`<br><strong>T
 $("checkoutBtn").style.display=cart.length?"inline-block":"none";$("orderForm").style.display=cart.length?"block":"none";
 const lines=cart.map(it=>`1 x ${it.name}${it.rem.length?" (sin "+it.rem.join(", ")+")":""} ($${it.price})`);
 let msg="Hola! Quiero ordenar:\n"+lines.join("\n")+`\nTotal: $${total}`;
-$("checkoutBtn").onclick=sendOrder;if(typeof updateTotals==="function")updateTotals();
+$("checkoutBtn").onclick=sendOrder;if(typeof updateTotals==="function"){updateTotals();if(!$("fTime").options.length)buildSlots();}
 $("waBtn").href="https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent("Hola! Tengo una duda");
 }
 let deliveryMode="Pickup";
 function setDelivery(mode){deliveryMode=mode;
 $("segPickup").classList.toggle("on",mode==="Pickup");
 $("segDelivery").classList.toggle("on",mode==="Domicilio");
-$("deliveryFields").style.display=mode==="Domicilio"?"block":"none";updateTotals();}
+$("deliveryFields").style.display=mode==="Domicilio"?"block":"none";updateTotals();buildSlots();}
 $("segPickup").onclick=()=>setDelivery("Pickup");
 $("segDelivery").onclick=()=>setDelivery("Domicilio");
+
+function fmtTime(mins){let hh=Math.floor(mins/60),mm=mins%60;const ap=hh>=12?"pm":"am";hh=hh%12||12;return hh+":"+(mm<10?"0":"")+mm+" "+ap;}
+function buildSlots(){const sel=$("fTime");const prev=sel.value;sel.innerHTML="";
+$("timeLabel").textContent=deliveryMode==="Domicilio"?"Horario de entrega a domicilio el sábado":"Horario de pickup el sábado";
+const start=deliveryMode==="Domicilio"?19*60+30:19*60;
+const end=deliveryMode==="Domicilio"?22*60:23*60;
+const now=new Date();let cutoff=-1;
+if(now.getDay()===6)cutoff=now.getHours()*60+now.getMinutes()+45;
+const ph=document.createElement("option");ph.value="";ph.textContent="Selecciona tu horario";sel.appendChild(ph);
+let added=0;
+for(let t=start;t<end;t+=15){if(t<cutoff)continue;
+const label=fmtTime(t)+" – "+fmtTime(t+15);
+const o=document.createElement("option");o.value=label;o.textContent=label;sel.appendChild(o);added++;}
+if(!added){ph.textContent="Sin horarios disponibles hoy, escríbenos por WhatsApp";}
+if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;}
 function deliveryFee(){if(deliveryMode!=="Domicilio")return 0;const o=$("fZone").selectedOptions[0];return o&&o.dataset.fee?parseInt(o.dataset.fee):0;}
 function updateTotals(){const products=cart.reduce((s,it)=>s+it.price,0);const fee=deliveryFee();
 $("formTotal").innerHTML=deliveryMode==="Domicilio"
@@ -209,6 +220,7 @@ if(!zone)return formError("Selecciona tu colonia.",$("fZone"));
 address=$("fAddress").value.trim();
 if(address.length<5)return formError("Pon tu dirección: calle y número.",$("fAddress"));
 refs=$("fRefs").value.trim();}
+if(!$("fTime").value)return formError("Selecciona tu horario del sábado.",$("fTime"));
 $("formErr").style.display="none";
 if(!cart.some(it=>it.name==="Papas")&&confirm("¿Quieres agregar unas Papas por $55?")){cart.push({name:"Papas",price:55,rem:[]});render();return;}
 const total=cart.reduce((s,it)=>s+it.price,0);
@@ -222,7 +234,7 @@ if(deliveryMode==="Pickup"){msg+="\nEntrega: Pickup en Paraje Anáhuac";}
 else{msg+=`\nEntrega: Domicilio\nColonia: ${zone}\nDirección: ${address}`;
 if(refs)msg+=`\nReferencias: ${refs}`;
 }
-msg+=`\nHorario deseado el sábado: ${$("fTime").value}`;
+msg+=`\nHorario ${deliveryMode==="Domicilio"?"de entrega":"de pickup"} el sábado: ${$("fTime").value}`;
 msg+=`\nPago preferido: ${$("fPay").value}`;
 const notes=$("fNotes").value.trim();
 if(notes)msg+=`\nNotas: ${notes}`;
