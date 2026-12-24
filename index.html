@@ -48,7 +48,17 @@ h1 .boys{color:#E85D1F}
 .dot{width:13px;height:13px;border-radius:50%;border:2px solid #000;background:#fff;cursor:pointer;padding:0}
 .dot.on{background:#E85D1F}
 .summary{margin-top:18px;text-align:center;font-size:16px;line-height:1.5;color:#3d362c}
-.addbtn{font-family:"Anton",sans-serif;font-size:16px;white-space:nowrap;text-transform:uppercase;background:#1FA855;color:#fff;border:3px solid #000;border-radius:14px;box-shadow:4px 4px 0 #000;padding:11px 16px;cursor:pointer}.checkout{width:100%;margin-top:16px;cursor:pointer}.cartitem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;padding:10px 14px;margin-top:10px;text-align:left}.cartitem button{background:#C0392B;color:#fff;border:2px solid #000;border-radius:8px;width:32px;height:32px;font-weight:900;cursor:pointer}footer{margin-top:52px;color:#8E8271;font-size:14px}
+.addbtn{font-family:"Anton",sans-serif;font-size:16px;white-space:nowrap;text-transform:uppercase;background:#1FA855;color:#fff;border:3px solid #000;border-radius:14px;box-shadow:4px 4px 0 #000;padding:11px 16px;cursor:pointer}.checkout{width:100%;margin-top:16px;cursor:pointer}.cartitem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;padding:10px 14px;margin-top:10px;text-align:left}.cartitem button{background:#C0392B;color:#fff;border:2px solid #000;border-radius:8px;width:32px;height:32px;font-weight:900;cursor:pointer}.orderform{margin-top:22px;text-align:left;border-top:2px dashed rgba(18,16,14,.25);padding-top:20px}
+.orderform h3{font-family:"Anton",sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:20px;text-align:center;margin-bottom:16px}
+.orderform label{display:block;font-weight:800;font-size:14px;margin-bottom:14px}
+.orderform input,.orderform select,.orderform textarea{width:100%;margin-top:6px;padding:12px 14px;font-family:"Archivo",sans-serif;font-size:16px;color:#12100E;background:#fff;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;outline:none}
+.orderform textarea{resize:vertical}
+.seg{display:flex;gap:10px;margin:6px 0 14px}
+.segbtn{flex:1;font-family:"Anton",sans-serif;font-size:17px;text-transform:uppercase;padding:12px;border:2.5px solid #000;border-radius:12px;background:#fff;color:#12100E;box-shadow:3px 3px 0 #000;cursor:pointer}
+.segbtn.on{background:#E85D1F;color:#12100E}
+.formerr{background:#C0392B;color:#fff;font-weight:800;padding:10px 12px;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;margin-bottom:14px}
+.formnote{color:#5b5245;font-size:14px;line-height:1.45;text-align:center}
+footer{margin-top:52px;color:#8E8271;font-size:14px}
 </style>
 </head>
 <body>
@@ -83,6 +93,48 @@ h1 .boys{color:#E85D1F}
 </div>
 <div class="dots" id="dots"></div>
 <div class="summary" id="summary"></div>
+<div class="orderform" id="orderForm" style="display:none">
+<h3>Tus datos para el pedido</h3>
+<label>Nombre *
+<input id="fName" type="text" autocomplete="name" placeholder="¿A nombre de quién?"></label>
+<label>Teléfono de WhatsApp *
+<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="81 1234 5678"></label>
+<label>¿Cómo lo quieres?</label>
+<div class="seg">
+<button type="button" id="segPickup" class="segbtn on">Pickup</button>
+<button type="button" id="segDelivery" class="segbtn">Domicilio</button>
+</div>
+<div id="deliveryFields" style="display:none">
+<label>Colonia *
+<select id="fZone">
+<option value="">Selecciona tu colonia</option>
+<option value="Paraje Anáhuac">Paraje Anáhuac</option>
+<option value="Otra colonia cercana">Otra colonia cercana (confirmamos cobertura y costo)</option>
+</select></label>
+<label id="otherZoneWrap" style="display:none">¿Cuál colonia? *
+<input id="fOtherZone" type="text" placeholder="Nombre de tu colonia"></label>
+<label>Dirección *
+<input id="fAddress" type="text" autocomplete="street-address" placeholder="Calle y número"></label>
+<label>Referencias
+<input id="fRefs" type="text" placeholder="Entre calles, color de casa, etc."></label>
+</div>
+<label>¿Cuándo lo quieres el sábado?
+<select id="fTime">
+<option value="Sin preferencia">Sin preferencia</option>
+<option value="A la hora de la comida">A la hora de la comida</option>
+<option value="En la tarde">En la tarde</option>
+<option value="En la noche">En la noche</option>
+</select></label>
+<label>¿Cómo prefieres pagar?
+<select id="fPay">
+<option value="Transferencia">Transferencia (te mandamos la solicitud)</option>
+<option value="Efectivo">Efectivo al recoger o al entregar</option>
+</select></label>
+<label>Notas
+<textarea id="fNotes" rows="2" placeholder="Algo más que debamos saber"></textarea></label>
+<div class="formerr" id="formErr" style="display:none"></div>
+<p class="formnote">Tu pedido queda confirmado cuando te respondamos por WhatsApp. Si es a domicilio, ahí te confirmamos cobertura y costo según tu zona.</p>
+</div>
 <button class="btn btn-wa checkout" id="checkoutBtn" style="display:none">Enviar pedido por WhatsApp</button>
 </section>
 <div class="buttons">
@@ -119,12 +171,50 @@ cart.forEach((it,i)=>{const d=document.createElement("div");d.className="cartite
 d.innerHTML=`<span>${it.name}${it.rem.length?" (sin "+it.rem.join(", ")+")":""}<br><strong>$${it.price}</strong></span>`;
 const b=document.createElement("button");b.textContent="×";b.onclick=()=>{cart.splice(i,1);render();};d.appendChild(b);$("summary").appendChild(d);});
 if(cart.length){const t=document.createElement("div");t.innerHTML=`<br><strong>Total: $${total}</strong>`;$("summary").appendChild(t);}
-$("checkoutBtn").style.display=cart.length?"inline-block":"none";
+$("checkoutBtn").style.display=cart.length?"inline-block":"none";$("orderForm").style.display=cart.length?"block":"none";
 const lines=cart.map(it=>`1 x ${it.name}${it.rem.length?" (sin "+it.rem.join(", ")+")":""} ($${it.price})`);
 let msg="Hola! Quiero ordenar:\n"+lines.join("\n")+`\nTotal: $${total}`;
-$("checkoutBtn").onclick=()=>{let finalMsg=msg;if(!cart.some(it=>it.name==="Papas")&&confirm("¿Quieres agregar unas Papas por $55?")){cart.push({name:"Papas",price:55,rem:[]});render();return;}window.open("https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent(finalMsg),"_blank");};
+$("checkoutBtn").onclick=sendOrder;
 $("waBtn").href="https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent("Hola! Tengo una duda");
 }
+let deliveryMode="Pickup";
+function setDelivery(mode){deliveryMode=mode;
+$("segPickup").classList.toggle("on",mode==="Pickup");
+$("segDelivery").classList.toggle("on",mode==="Domicilio");
+$("deliveryFields").style.display=mode==="Domicilio"?"block":"none";}
+$("segPickup").onclick=()=>setDelivery("Pickup");
+$("segDelivery").onclick=()=>setDelivery("Domicilio");
+$("fZone").onchange=()=>{$("otherZoneWrap").style.display=$("fZone").value==="Otra colonia cercana"?"block":"none";};
+function formError(text,field){const e=$("formErr");e.textContent=text;e.style.display="block";
+if(field){field.scrollIntoView({behavior:"smooth",block:"center"});field.focus();}return false;}
+function sendOrder(){
+const name=$("fName").value.trim(),phone=$("fPhone").value.trim();
+if(name.length<2)return formError("Pon tu nombre para saber a quién entregarle.",$("fName"));
+if(phone.replace(/\D/g,"").length<10)return formError("Pon un teléfono de WhatsApp válido de 10 dígitos.",$("fPhone"));
+let zone="",address="",refs="";
+if(deliveryMode==="Domicilio"){
+zone=$("fZone").value;
+if(!zone)return formError("Selecciona tu colonia.",$("fZone"));
+if(zone==="Otra colonia cercana"){zone=$("fOtherZone").value.trim();
+if(zone.length<3)return formError("Escribe el nombre de tu colonia.",$("fOtherZone"));}
+address=$("fAddress").value.trim();
+if(address.length<5)return formError("Pon tu dirección: calle y número.",$("fAddress"));
+refs=$("fRefs").value.trim();}
+$("formErr").style.display="none";
+if(!cart.some(it=>it.name==="Papas")&&confirm("¿Quieres agregar unas Papas por $55?")){cart.push({name:"Papas",price:55,rem:[]});render();return;}
+const total=cart.reduce((s,it)=>s+it.price,0);
+const lines=cart.map(it=>`1 x ${it.name}${it.rem.length?" (sin "+it.rem.join(", ")+")":""} ($${it.price})`);
+let msg="Hola! Quiero ordenar:\n"+lines.join("\n")+`\nTotal productos: $${total}`;
+msg+=`\n\nNombre: ${name}\nTeléfono: ${phone}`;
+if(deliveryMode==="Pickup"){msg+="\nEntrega: Pickup en Paraje Anáhuac";}
+else{msg+=`\nEntrega: Domicilio\nColonia: ${zone}\nDirección: ${address}`;
+if(refs)msg+=`\nReferencias: ${refs}`;
+msg+="\nCosto de domicilio: por confirmar según zona";}
+msg+=`\nHorario deseado el sábado: ${$("fTime").value}`;
+msg+=`\nPago preferido: ${$("fPay").value}`;
+const notes=$("fNotes").value.trim();
+if(notes)msg+=`\nNotas: ${notes}`;
+window.open("https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent(msg),"_blank");}
 $("prev").onclick=()=>{idx=(idx+PRODUCTS.length-1)%PRODUCTS.length;currentRemovals=new Set();render();};
 $("next").onclick=()=>{idx=(idx+1)%PRODUCTS.length;currentRemovals=new Set();render();};
 $("addBtn").onclick=()=>{const p=PRODUCTS[idx];cart.push({name:p.name,price:p.price,rem:[...currentRemovals]});currentRemovals=new Set();render();};
