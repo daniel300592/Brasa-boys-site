@@ -58,6 +58,18 @@ h1 .boys{color:#E85D1F}
 .segbtn.on{background:#E85D1F;color:#12100E}
 .formtotal{background:#fff;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;padding:12px 14px;margin-bottom:14px;font-size:16px;line-height:1.6}.formerr{background:#C0392B;color:#fff;font-weight:800;padding:10px 12px;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 #000;margin-bottom:14px}
 .formnote{color:#5b5245;font-size:14px;line-height:1.45;text-align:center}
+.calwrap{margin-bottom:14px}.cal{background:#fff;border:2.5px solid #000;border-radius:14px;box-shadow:3px 3px 0 #000;padding:12px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhead strong{font-family:"Anton",sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:17px}
+.calnav{width:38px;height:38px;font-family:"Anton",sans-serif;font-size:24px;background:#E85D1F;color:#12100E;border:2.5px solid #000;border-radius:10px;box-shadow:2.5px 2.5px 0 #000;cursor:pointer}
+.calnav:disabled{opacity:.3;cursor:default;box-shadow:none}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.caldow{text-align:center;font-weight:800;font-size:12px;color:#5b5245;padding:4px 0}
+.calday{aspect-ratio:1;font-family:"Archivo",sans-serif;font-weight:800;font-size:15px;background:#F6EEDC;color:#12100E;border:2px solid #000;border-radius:10px;cursor:pointer;padding:0}
+.calday:disabled{background:#fff;color:#c9bfa9;border-color:#ddd3bd;cursor:default;font-weight:400}
+.calday.today{outline:3px solid #5C8C3E;outline-offset:-3px}
+.calday.on{background:#E85D1F;color:#12100E;box-shadow:2.5px 2.5px 0 #000}
+.calnote{margin-top:10px;color:#5b5245;font-size:13px;text-align:center}
 footer{margin-top:52px;color:#8E8271;font-size:14px}
 </style>
 </head>
@@ -123,11 +135,14 @@ footer{margin-top:52px;color:#8E8271;font-size:14px}
 <label>Referencias
 <input id="fRefs" type="text" placeholder="Entre calles, color de casa, etc."></label>
 </div>
-<label>¿Qué día? *
-<select id="fDay">
-<option value="Viernes 1 de enero">Viernes 1 de enero</option>
-<option value="Sábado 2 de enero">Sábado 2 de enero</option>
-</select></label>
+<div class="calwrap">
+<label>¿Qué día? * <span id="selectedDayLabel" style="color:#E85D1F"></span></label>
+<div class="cal">
+<div class="calhead"><button type="button" class="calnav" id="calPrev" aria-label="Mes anterior">‹</button><strong id="calTitle"></strong><button type="button" class="calnav" id="calNext" aria-label="Mes siguiente">›</button></div>
+<div class="calgrid" id="calGrid"></div>
+<p class="calnote">Solo abrimos viernes y sábados. Los demás días están deshabilitados.</p>
+</div>
+</div>
 <label><span id="timeLabel">Horario de pickup</span> *
 <select id="fTime"></select></label>
 <p class="formnote" style="text-align:left;margin:-6px 0 14px">Cupo limitado por bloque de 15 minutos. Tu horario queda confirmado cuando te respondamos por WhatsApp; si tu bloque se llena, te proponemos el siguiente.</p>
@@ -192,13 +207,46 @@ $("deliveryFields").style.display=mode==="Domicilio"?"block":"none";updateTotals
 $("segPickup").onclick=()=>setDelivery("Pickup");
 $("segDelivery").onclick=()=>setDelivery("Domicilio");
 
+const MONTHS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DAYNAMES=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function startOfDay(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+function sameDay(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+function nextServiceDate(){const now=new Date();for(let i=0;i<21;i++){const d=startOfDay(now);d.setDate(d.getDate()+i);
+if(d.getDay()!==5&&d.getDay()!==6)continue;
+if(i===0&&now.getHours()*60+now.getMinutes()>=22*60)continue;
+return d;}return startOfDay(now);}
+let selectedDate=nextServiceDate();
+let calCursor=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);
+const calMin=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const calMax=new Date(calMin.getFullYear(),calMin.getMonth()+3,1);
+function fmtDate(d){return DAYNAMES[d.getDay()]+" "+d.getDate()+" de "+MONTHS[d.getMonth()]+" de "+d.getFullYear();}
+function renderCalendar(){const grid=$("calGrid");grid.innerHTML="";
+$("calTitle").textContent=MONTHS[calCursor.getMonth()]+" "+calCursor.getFullYear();
+$("selectedDayLabel").textContent="· "+fmtDate(selectedDate);
+$("calPrev").disabled=calCursor<=calMin;
+$("calNext").disabled=calCursor>=calMax;
+["Lu","Ma","Mi","Ju","Vi","Sá","Do"].forEach(x=>{const s=document.createElement("div");s.className="caldow";s.textContent=x;grid.appendChild(s);});
+const first=new Date(calCursor.getFullYear(),calCursor.getMonth(),1);
+const blanks=(first.getDay()+6)%7;
+for(let i=0;i<blanks;i++)grid.appendChild(document.createElement("div"));
+const days=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,0).getDate();
+const today=startOfDay(new Date());
+for(let day=1;day<=days;day++){const d=new Date(calCursor.getFullYear(),calCursor.getMonth(),day);
+const b=document.createElement("button");b.type="button";b.className="calday";b.textContent=day;
+b.disabled=d<today||(d.getDay()!==5&&d.getDay()!==6);
+if(sameDay(d,today))b.classList.add("today");
+if(sameDay(d,selectedDate))b.classList.add("on");
+b.onclick=()=>{selectedDate=d;renderCalendar();buildSlots();};
+grid.appendChild(b);}}
+$("calPrev").onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()-1,1);renderCalendar();};
+$("calNext").onclick=()=>{calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,1);renderCalendar();};
 function fmtTime(mins){let hh=Math.floor(mins/60),mm=mins%60;const ap=hh>=12?"pm":"am";hh=hh%12||12;return hh+":"+(mm<10?"0":"")+mm+" "+ap;}
 function buildSlots(){const sel=$("fTime");const prev=sel.value;sel.innerHTML="";
 $("timeLabel").textContent=deliveryMode==="Domicilio"?"Horario de entrega a domicilio":"Horario de pickup";
 const start=deliveryMode==="Domicilio"?19*60+30:19*60;
 const end=deliveryMode==="Domicilio"?22*60:23*60;
 const now=new Date();let cutoff=-1;
-const serviceDate=$("fDay").value.startsWith("Viernes")?new Date(2027,0,1):new Date(2027,0,2);
+const serviceDate=selectedDate;
 if(now.getFullYear()===serviceDate.getFullYear()&&now.getMonth()===serviceDate.getMonth()&&now.getDate()===serviceDate.getDate())cutoff=now.getHours()*60+now.getMinutes()+45;
 const ph=document.createElement("option");ph.value="";ph.textContent="Selecciona tu horario";sel.appendChild(ph);
 let added=0;
@@ -213,7 +261,6 @@ $("formTotal").innerHTML=deliveryMode==="Domicilio"
 ?`Productos: <strong>$${products}</strong><br>Domicilio: <strong>${fee?"$"+fee:"selecciona tu colonia"}</strong><br>Total a pagar: <strong>$${products+fee}</strong>`
 :`Total a pagar: <strong>$${products}</strong>`;}
 $("fZone").onchange=updateTotals;
-$("fDay").onchange=buildSlots;
 function formError(text,field){const e=$("formErr");e.textContent=text;e.style.display="block";
 if(field){field.scrollIntoView({behavior:"smooth",block:"center"});field.focus();}return false;}
 function sendOrder(){
@@ -241,7 +288,7 @@ if(deliveryMode==="Pickup"){msg+="\nEntrega: Pickup en Paraje Anáhuac";}
 else{msg+=`\nEntrega: Domicilio\nColonia: ${zone}\nDirección: ${address}`;
 if(refs)msg+=`\nReferencias: ${refs}`;
 }
-msg+=`\nDía: ${$("fDay").value}`;
+msg+=`\nDía: ${fmtDate(selectedDate)}`;
 msg+=`\nHorario ${deliveryMode==="Domicilio"?"de entrega":"de pickup"}: ${$("fTime").value}`;
 msg+=`\nPago preferido: ${$("fPay").value}`;
 const notes=$("fNotes").value.trim();
@@ -254,6 +301,7 @@ let tx=null;const sl=$("slide");
 sl.addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
 sl.addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;
 if(dx<-40)$("next").click();if(dx>40)$("prev").click();tx=null;},{passive:true});
+renderCalendar();
 render();
 </script>
 
