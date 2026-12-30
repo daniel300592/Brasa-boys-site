@@ -123,7 +123,12 @@ footer{margin-top:52px;color:#8E8271;font-size:14px}
 <label>Referencias
 <input id="fRefs" type="text" placeholder="Entre calles, color de casa, etc."></label>
 </div>
-<label><span id="timeLabel">Horario de pickup el sábado</span> *
+<label>¿Qué día? *
+<select id="fDay">
+<option value="Viernes 1 de enero">Viernes 1 de enero</option>
+<option value="Sábado 2 de enero">Sábado 2 de enero</option>
+</select></label>
+<label><span id="timeLabel">Horario de pickup</span> *
 <select id="fTime"></select></label>
 <p class="formnote" style="text-align:left;margin:-6px 0 14px">Cupo limitado por bloque de 15 minutos. Tu horario queda confirmado cuando te respondamos por WhatsApp; si tu bloque se llena, te proponemos el siguiente.</p>
 <label>¿Cómo prefieres pagar?
@@ -189,11 +194,12 @@ $("segDelivery").onclick=()=>setDelivery("Domicilio");
 
 function fmtTime(mins){let hh=Math.floor(mins/60),mm=mins%60;const ap=hh>=12?"pm":"am";hh=hh%12||12;return hh+":"+(mm<10?"0":"")+mm+" "+ap;}
 function buildSlots(){const sel=$("fTime");const prev=sel.value;sel.innerHTML="";
-$("timeLabel").textContent=deliveryMode==="Domicilio"?"Horario de entrega a domicilio el sábado":"Horario de pickup el sábado";
+$("timeLabel").textContent=deliveryMode==="Domicilio"?"Horario de entrega a domicilio":"Horario de pickup";
 const start=deliveryMode==="Domicilio"?19*60+30:19*60;
 const end=deliveryMode==="Domicilio"?22*60:23*60;
 const now=new Date();let cutoff=-1;
-if(now.getDay()===6)cutoff=now.getHours()*60+now.getMinutes()+45;
+const serviceDate=$("fDay").value.startsWith("Viernes")?new Date(2027,0,1):new Date(2027,0,2);
+if(now.getFullYear()===serviceDate.getFullYear()&&now.getMonth()===serviceDate.getMonth()&&now.getDate()===serviceDate.getDate())cutoff=now.getHours()*60+now.getMinutes()+45;
 const ph=document.createElement("option");ph.value="";ph.textContent="Selecciona tu horario";sel.appendChild(ph);
 let added=0;
 for(let t=start;t<end;t+=15){if(t<cutoff)continue;
@@ -207,6 +213,7 @@ $("formTotal").innerHTML=deliveryMode==="Domicilio"
 ?`Productos: <strong>$${products}</strong><br>Domicilio: <strong>${fee?"$"+fee:"selecciona tu colonia"}</strong><br>Total a pagar: <strong>$${products+fee}</strong>`
 :`Total a pagar: <strong>$${products}</strong>`;}
 $("fZone").onchange=updateTotals;
+$("fDay").onchange=buildSlots;
 function formError(text,field){const e=$("formErr");e.textContent=text;e.style.display="block";
 if(field){field.scrollIntoView({behavior:"smooth",block:"center"});field.focus();}return false;}
 function sendOrder(){
@@ -220,7 +227,7 @@ if(!zone)return formError("Selecciona tu colonia.",$("fZone"));
 address=$("fAddress").value.trim();
 if(address.length<5)return formError("Pon tu dirección: calle y número.",$("fAddress"));
 refs=$("fRefs").value.trim();}
-if(!$("fTime").value)return formError("Selecciona tu horario del sábado.",$("fTime"));
+if(!$("fTime").value)return formError("Selecciona tu horario.",$("fTime"));
 $("formErr").style.display="none";
 if(!cart.some(it=>it.name==="Papas")&&confirm("¿Quieres agregar unas Papas por $55?")){cart.push({name:"Papas",price:55,rem:[]});render();return;}
 const total=cart.reduce((s,it)=>s+it.price,0);
@@ -234,7 +241,8 @@ if(deliveryMode==="Pickup"){msg+="\nEntrega: Pickup en Paraje Anáhuac";}
 else{msg+=`\nEntrega: Domicilio\nColonia: ${zone}\nDirección: ${address}`;
 if(refs)msg+=`\nReferencias: ${refs}`;
 }
-msg+=`\nHorario ${deliveryMode==="Domicilio"?"de entrega":"de pickup"} el sábado: ${$("fTime").value}`;
+msg+=`\nDía: ${$("fDay").value}`;
+msg+=`\nHorario ${deliveryMode==="Domicilio"?"de entrega":"de pickup"}: ${$("fTime").value}`;
 msg+=`\nPago preferido: ${$("fPay").value}`;
 const notes=$("fNotes").value.trim();
 if(notes)msg+=`\nNotas: ${notes}`;
