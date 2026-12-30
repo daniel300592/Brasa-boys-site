@@ -151,6 +151,11 @@ footer{margin-top:52px;color:#8E8271;font-size:14px}
 <option value="Transferencia">Transferencia (te mandamos la solicitud)</option>
 <option value="Efectivo">Efectivo al recoger o al entregar</option>
 </select></label>
+<div id="cashFields" style="display:none">
+<label>¿Con cuánto vas a pagar? *
+<input id="fCash" type="number" inputmode="numeric" min="0" step="10" placeholder="Ej. 500"></label>
+<p class="formnote" id="changeNote" style="text-align:left;margin:-6px 0 14px">Así llevamos tu feria lista, sobre todo en domicilio.</p>
+</div>
 <label>Notas
 <textarea id="fNotes" rows="2" placeholder="Algo más que debamos saber"></textarea></label>
 <div class="formtotal" id="formTotal"></div>
@@ -259,8 +264,20 @@ function deliveryFee(){if(deliveryMode!=="Domicilio")return 0;const o=$("fZone")
 function updateTotals(){const products=cart.reduce((s,it)=>s+it.price,0);const fee=deliveryFee();
 $("formTotal").innerHTML=deliveryMode==="Domicilio"
 ?`Productos: <strong>$${products}</strong><br>Domicilio: <strong>${fee?"$"+fee:"selecciona tu colonia"}</strong><br>Total a pagar: <strong>$${products+fee}</strong>`
-:`Total a pagar: <strong>$${products}</strong>`;}
+:`Total a pagar: <strong>$${products}</strong>`;if(typeof updateCash==="function")updateCash();}
 $("fZone").onchange=updateTotals;
+
+function orderTotal(){return cart.reduce((s,it)=>s+it.price,0)+deliveryFee();}
+function updateCash(){const isCash=$("fPay").value==="Efectivo";
+$("cashFields").style.display=isCash?"block":"none";
+if(!isCash)return;
+const total=orderTotal(),cash=parseFloat($("fCash").value);
+if(!cash||cash<=0)$("changeNote").textContent="Así llevamos tu feria lista, sobre todo en domicilio.";
+else if(cash<total)$("changeNote").textContent="Ese monto no cubre el total de $"+total+".";
+else $("changeNote").textContent="Perfecto, tu cambio será de $"+(cash-total)+".";}
+$("fPay").onchange=updateCash;
+$("fCash").oninput=updateCash;
+
 function formError(text,field){const e=$("formErr");e.textContent=text;e.style.display="block";
 if(field){field.scrollIntoView({behavior:"smooth",block:"center"});field.focus();}return false;}
 function sendOrder(){
@@ -275,6 +292,8 @@ address=$("fAddress").value.trim();
 if(address.length<5)return formError("Pon tu dirección: calle y número.",$("fAddress"));
 refs=$("fRefs").value.trim();}
 if(!$("fTime").value)return formError("Selecciona tu horario.",$("fTime"));
+if($("fPay").value==="Efectivo"){const cashAmt=parseFloat($("fCash").value),totAmt=orderTotal();
+if(!cashAmt||cashAmt<totAmt)return formError("Pon con cuánto vas a pagar en efectivo, mínimo el total de $"+totAmt+".",$("fCash"));}
 $("formErr").style.display="none";
 if(!cart.some(it=>it.name==="Papas")&&confirm("¿Quieres agregar unas Papas por $55?")){cart.push({name:"Papas",price:55,rem:[]});render();return;}
 const total=cart.reduce((s,it)=>s+it.price,0);
@@ -291,6 +310,7 @@ if(refs)msg+=`\nReferencias: ${refs}`;
 msg+=`\nDía: ${fmtDate(selectedDate)}`;
 msg+=`\nHorario ${deliveryMode==="Domicilio"?"de entrega":"de pickup"}: ${$("fTime").value}`;
 msg+=`\nPago preferido: ${$("fPay").value}`;
+if($("fPay").value==="Efectivo"){const cashAmt=parseFloat($("fCash").value);msg+=`\nPaga con: $${cashAmt}\nCambio: $${cashAmt-(total+fee)}`;}
 const notes=$("fNotes").value.trim();
 if(notes)msg+=`\nNotas: ${notes}`;
 window.open("https://api.whatsapp.com/send?phone=525666610059&text="+encodeURIComponent(msg),"_blank");}
